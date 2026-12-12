@@ -18,8 +18,8 @@ Trạng thái: NOT STARTED → IN PROGRESS → READY FOR REVIEW → ACCEPTED (ch
 | M03 | feature/m03-database-connection | M02, DB test riêng được xác nhận | ACCEPTED |
 | M04 | feature/m04-foundation | M03, SQL-01 | ACCEPTED (08/12/2026) — M04.1–M04.5 ACCEPTED |
 | M05 | feature/m05-auth-navigation | M04, SQL-02 | ACCEPTED WITH EXCEPTION (11/12/2026); least privilege → DEP-01 |
-| M06 | feature/m06-admin-catalog | M05, SQL-03 | NOT STARTED |
-| M07 | feature/m07-shopping-cart | M06, SQL-04 | NOT STARTED |
+| M06 | feature/m06-admin-catalog | M05, SQL-03 | ACCEPTED (12/12/2026) — Admin Catalog Backend; WPF UI theo dõi riêng |
+| M07 | feature/m07-shopping-cart | M06, SQL-04 | IN PROGRESS — M07.3A/3B ACCEPTED; M07 tổng thể chưa nghiệm thu |
 | M08 | feature/m08-checkout | M07, SQL-05–07 | NOT STARTED |
 | M09 | feature/m09-orders | M08 | NOT STARTED |
 | M10 | feature/m10-dashboard | M09, SQL-08 | NOT STARTED |
@@ -126,14 +126,21 @@ M05.5 dùng nghiệm thu UI M05.4 (19/20 PASS, 0 FAIL), thêm test tự động 
 M05.3 chỉ nối LoginViewModel với MainViewModel và Navigation; `CurrentViewModel` ở Login vẫn `null`. M05.4 dùng `ActiveViewModel` để hiển thị LoginView qua DataTemplate mà vẫn giữ trạng thái Shell riêng. Chủ dự án đã nghiệm thu F5/Login UI ở M05.4; M05.5 không tự chạy lại F5 trực quan.
 
 ### M06 (3.6) — Admin sản phẩm/danh mục
-- SQL-03: giá nhập/bán, tồn nguyên không âm, trạng thái, ảnh, FK; Product/CategoryRepository và Service; quản lý, tìm/lọc, Add/Edit dialog chung, ngừng bán, chỉnh kho tuyệt đối/delta, dialog danh mục.
-- Cảnh báo dưới giá nhập không cấm; chỉ xóa danh mục rỗng. Không panel sửa cũ. Ảnh tùy chọn nhưng thiếu tài nguyên hỏi trước.
-- Nghiệm thu: thao tác lưu thật, dữ liệu lỗi bị từ chối, kiểm tra danh mục đang dùng, kho đồng thời không ghi đè sai; test T04–06. So sánh ảnh ADM-02 WEBP, ADM-D01, ADM-D02; ảnh lọc cũ chỉ tham khảo filter.
+- SQL-03: theo DDL hiện tại, Products chỉ có ProductId, CategoryId, Name, Price, StockQuantity, IsActive; Categories có CategoryId, Name. Triển khai Product/Category Repository và Service, quản lý, tìm/lọc, Add/Edit dialog chung, ngừng bán, chỉnh kho tuyệt đối/delta, dialog danh mục.
+- Quyết định OWNER ngày 12/12/2026 — Phương án B: CostPrice và lưu ảnh sản phẩm không thuộc M06, chuyển Deferred/Backlog; không triển khai, không bổ sung thuộc tính vào Model và giữ nguyên schema. Hai chức năng này không còn là điều kiện nghiệm thu M06.
+- Quyết định chủ dự án ngày 12/12/2026: no-op được phép thành công khi `NewQuantity == ExpectedQuantity`, sản phẩm tồn tại và tồn hiện tại khớp expected; nhiều request no-op cùng điều kiện có thể cùng thành công và đây không phải lỗi concurrency.
+- Quyết định chủ dự án ngày 12/12/2026: M06 chấp nhận giới hạn ABA của compare-and-set theo giá trị hiện tại; không thêm RowVersion/concurrency token và không đổi schema. Bổ sung concurrency token có thể xem xét ở backlog tương lai.
+- Integration concurrency dùng `Task.WhenAll` nhưng không có barrier ép lock-contention cụ thể. Test absolute 10→20/30 kiểm tra một thành công/một conflict; test no-op kiểm tra hai request cùng expected/no-op đều thành công và tồn cuối không đổi.
+- Nghiệm thu còn lại: thao tác lưu thật, dữ liệu lỗi bị từ chối, kiểm tra danh mục đang dùng và kho đồng thời không ghi đè sai; test T04–06. Kiểm tra giao diện theo bố cục tham chiếu ADM-02 WEBP, ADM-D01, ADM-D02; ảnh lọc cũ chỉ tham khảo filter. Các ảnh này là tham chiếu giao diện; chức năng lưu ảnh sản phẩm vẫn Deferred.
+- Bằng chứng đã có: Giai đoạn 11 full solution build PASS, 0 warning/error; `CatalogServiceTests` và `CatalogRepositoryTests` tổng 13 Passed bằng xUnit v3 In-Process Runner. Các lượt trước: `CartServiceTests` 16 Passed, `CartRepositoryIntegrationTests` 18 Passed trên `SingleStoreSupermarket_Test`; log M06 ghi nhận 4 `CatalogRepositoryIntegrationTests` Passed. Đây là các lượt kiểm tra riêng, không phải một lượt full-suite. SQL Integration không chạy lại ở Giai đoạn 11.
+- Quyết định OWNER ngày 12/12/2026: nghiệm thu M06 Backend độc lập WPF; F5/UI thủ công chuyển sang backlog WPF và không chặn Backend. CostPrice và lưu ảnh tiếp tục Deferred/Backlog theo Phương án B.
+- Trạng thái M06 Backend: OWNER ACCEPTED ngày 12/12/2026. WPF UI chưa nghiệm thu và thuộc phạm vi riêng; build solution có biên dịch WPF không được xem là nghiệm thu UI. CostPrice và lưu ảnh sản phẩm tiếp tục Deferred/Backlog.
 
 ### M07 (3.7) — Customer mua sắm và giỏ
 - SQL-04: giỏ theo tài khoản, unique item, số lượng và quyền sở hữu. Shopping, ProductDetailDialog, Cart; tìm/lọc; hết hàng hiện nhưng khóa mua, ngừng bán không mua. Thêm nhanh 1, gộp dòng, sửa/xóa, tổng tiền, lưu SQL.
 - Không trừ kho khi thêm. Logout/tắt app/login lại khôi phục đúng giỏ. Sidebar ba mục; không coupon/favorite.
 - Nghiệm thu: test T02/03/06/07, hai tài khoản cách ly, tồn không đổi khi thao tác giỏ; UI theo Shopping/ProductDetail/Cart. Checkout chỉ nối khi M08.
+- Trạng thái nhánh triển khai hiện tại: M07.3A/3B Cart Backend ACCEPTED theo OWNER; kết quả gồm build thành công, 16 Cart Unit Tests Passed và 18 `CartRepositoryIntegrationTests` Passed/0 Failed/0 Skipped trên Windows. M07 tổng thể chưa nghiệm thu; M07.4 UI chưa triển khai.
 
 ### M08 (3.8) — Checkout và thanh toán mô phỏng
 - SQL-05–07: kiểm tra schema đơn/chi tiết, giá snapshot, thông tin nhận hàng, trạng thái/thanh toán, transaction script. Checkout toàn giỏ; thông tin tài khoản; giá/tồn hiện hành, giá mới hiển thị; mô phỏng một lần. Không giao dịch tiền thật.

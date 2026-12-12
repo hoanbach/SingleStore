@@ -6,8 +6,8 @@ v1.0 | Khởi tạo 04/12/2026 | Nhật ký phát triển bằng tiếng Việt;
 
 - Đã duyệt Software Structure v1.0, UI Design v1.3, Design Review v1.0; DR-01 và DR-02 đã chốt. 18 quy tắc bàn giao xem AGENTS.md.
 - M00 đã được chủ dự án nghiệm thu ngày 04/12/2026. M01 triển khai từ baseline `296fda6aefa7378af2a36db9dcdca4e594702464` trên `feature/m01-initialization` và được nghiệm thu ngày 05/12/2026. Người dùng từng báo cáo 11 SQL tests PASS ở 2.5; không tính là kết quả chạy lại.
-- M02 và M03 được chủ dự án nghiệm thu ngày 05/12/2026; M04.1 và M04.2 được nghiệm thu ngày 06/12/2026, M04.3, M04.4.A, M04.4.B và M04.4.C được nghiệm thu ngày 07/12/2026. Chủ dự án nghiệm thu M04.4.D, M04.4, M04.5 và toàn M04 ngày 08/12/2026; M05.1–M05.4 ACCEPTED, M05.5 và toàn M05 ACCEPTED WITH EXCEPTION ngày 11/12/2026; M06–M12 chưa bắt đầu.
-- SQL-01 đã đối chiếu DDL/catalog và tên/kiểu/nullability của 7 Model tại M04.1; chuyển UserRole SQL đã được kiểm thử ở M05.1, OrderStatus chờ repository đơn hàng. SQL-09 đã chạy 01–04 trên DB test với rollback ở 04; SQL-02 **ACCEPTED WITH EXCEPTION** cho Windows Authentication demo local, least privilege chuyển sang DEP-01; SQL-03–08 chờ các milestone tương ứng. MQTT Design tạm hoãn tới M11.
+- M02 và M03 được chủ dự án nghiệm thu ngày 05/12/2026; M04.1 và M04.2 được nghiệm thu ngày 06/12/2026, M04.3, M04.4.A, M04.4.B và M04.4.C được nghiệm thu ngày 07/12/2026. Chủ dự án nghiệm thu M04.4.D, M04.4, M04.5 và toàn M04 ngày 08/12/2026; M05.1–M05.4 ACCEPTED, M05.5 và toàn M05 ACCEPTED WITH EXCEPTION ngày 11/12/2026. OWNER nghiệm thu M06 Admin Catalog Backend ngày 12/12/2026; CostPrice/ảnh Deferred/Backlog, WPF UI chưa nghiệm thu và theo dõi riêng. M07.3A/3B Cart Backend ACCEPTED; M07 tổng thể vẫn IN PROGRESS.
+- SQL-01 đã đối chiếu DDL/catalog và tên/kiểu/nullability của 7 Model tại M04.1; chuyển UserRole SQL đã được kiểm thử ở M05.1, OrderStatus chờ repository đơn hàng. SQL-09 đã chạy 01–04 trên DB test với rollback ở 04; SQL-02 **ACCEPTED WITH EXCEPTION** cho Windows Authentication demo local, least privilege chuyển sang DEP-01; SQL-03 có 4 Catalog Integration Test PASS ngày 12/12/2026; no-op/ABA đã được chủ dự án chấp thuận theo ghi nhận M06 dưới đây. SQL-04–08 chờ milestone tương ứng. MQTT Design tạm hoãn tới M11.
 
 ## 2. Bảng tiến độ (Codex cập nhật sau mỗi milestone)
 
@@ -19,8 +19,8 @@ v1.0 | Khởi tạo 04/12/2026 | Nhật ký phát triển bằng tiếng Việt;
 | M03 | ACCEPTED | `feature/m03-database-connection` từ `89e5044`; commit nghiệm thu xem `git log -1` | CLI và chủ dự án VS 2022: 0 error/warning | CLI 5 passed (gồm smoke test) | CLI 6 passed; chủ dự án VS Test Explorer 11/11 passed toàn bộ, 0 failed/skipped | Chủ dự án xác nhận F5, MainWindow và đóng app bình thường | Đã duyệt 05/12/2026 |
 | M04 | ACCEPTED (08/12/2026); M04.1–M04.5 ACCEPTED | `feature/m04-foundation`; baseline M04.5 `30b5d97c73cb5edfe874e00f5483151d3626d266` | M04.5 Restore/Build exit 0, 0 warning/error; NuGet Audit trực tuyến exit 0 | 53 non-integration trong 60 test toàn bộ, 0 failed/skipped; fixture preview không debug không chứng nhận trực quan | 7 integration chạy riêng Passed; toàn bộ 60/60 Passed, 0 Failed/Skipped | Chủ dự án M04.4: 12 PASS, 0 FAIL, DPI Scaling chưa kiểm tra; M04.5 không tự chạy UI thủ công | Chủ dự án duyệt M04.5/toàn M04 ngày 08/12/2026 |
 | M05 | ACCEPTED WITH EXCEPTION (11/12/2026); M05.1–M05.4 ACCEPTED | `feature/m05-auth-navigation`; M05.4 UI commit `614ec149577cf21fbaadfacc4b0edb90a18dd0db`, M05.5 test commit `b305b902459bcff26eeef7e206600c8ade0e69fb` | Restore/Build Debug exit 0, 0 warning/error; NuGet Audit 0 lỗ hổng theo nguồn hiện tại | 100 non-integration Passed (51 gắn nhãn Unit, 49 chưa gắn nhãn), 0 Failed/Skipped | 14 integration Passed chỉ đọc DB test; toàn bộ 114/114 Passed | Chủ dự án M05.4: 19/20 PASS, 0 FAIL, 1 chưa kiểm tra thủ công (nhấn lặp); F5, Login/Logout hai Role, resize và XAML Binding đều PASS | SQL-02 ACCEPTED WITH EXCEPTION cho quyền local; least privilege → DEP-01 |
-| M06 | NOT STARTED | — | Chưa chạy | Chưa chạy | Chưa chạy | Chưa chạy | Chưa duyệt |
-| M07 | NOT STARTED | — | Chưa chạy | Chưa chạy | Chưa chạy | Chưa chạy | Chưa duyệt |
+| M06 | ACCEPTED (12/12/2026) — Admin Catalog Backend; WPF UI theo dõi riêng | `feature/m06-admin-catalog` từ `62c1de3`; chưa commit | Giai đoạn 11 full solution build PASS, 0 warning/error | Giai đoạn 11: Catalog Backend Unit 13 Passed (8 Service + 5 Repository); log trước ghi 114 unit/regression Passed | 4 Catalog Integration Passed theo log; không chạy lại ở Giai đoạn 11 | WPF UI chưa nghiệm thu; F5/UI thủ công thuộc backlog WPF | OWNER nghiệm thu Backend ngày 12/12/2026 |
+| M07 | IN PROGRESS (M07.3A/3B ACCEPTED; M07 tổng thể chưa nghiệm thu) | `feature/m07-shopping-cart` từ `62c1de3`; 10 file Backend chưa commit | Core/Infrastructure/Tests Build PASS | Cart Unit 16 Passed | 18 Cart Repository Integration Passed trên `SingleStoreSupermarket_Test` | M07.4 UI chưa triển khai | M07.3A/3B được OWNER ACCEPTED; không đánh dấu toàn M07 |
 | M08 | NOT STARTED | — | Chưa chạy | Chưa chạy | Chưa chạy | Chưa chạy | Chưa duyệt |
 | M09 | NOT STARTED | — | Chưa chạy | Chưa chạy | Chưa chạy | Chưa chạy | Chưa duyệt |
 | M10 | NOT STARTED | — | Chưa chạy | Chưa chạy | Chưa chạy | Chưa chạy | Chưa duyệt |
@@ -33,7 +33,7 @@ v1.0 | Khởi tạo 04/12/2026 | Nhật ký phát triển bằng tiếng Việt;
 |---|---|---|---|
 | SQL-01 | M03/M04 | DDL và 7 Model khớp tên cột, kiểu CLR, NOT NULL; enum SQL serialization chờ repository | Catalog read-only `sys.tables`, `sys.columns`, PK/FK/CHECK/DEFAULT trên DB test; `SevenModelsMatchSqlColumnsAndNullabilityAsync` PASS ở M04.1 |
 | SQL-02 | M05 | **ACCEPTED WITH EXCEPTION** cho demo local; UNIQUE Username, CHECK Role, hash Identity V3 của 3 seed, Repository query tham số và UI Login/Logout đã kiểm tra | Chủ dự án chốt Windows Authentication ngày 11/12/2026; kết nối kiểm tra có `sysadmin=1`, `db_owner=1`; least privilege chưa đạt và chuyển DEP-01 trước Deployment |
-| SQL-03 | M06 | Chưa kiểm chứng | — |
+| SQL-03 | M06 | Admin Catalog Backend ACCEPTED ngày 12/12/2026; no-op/ABA được chấp thuận; CostPrice/ảnh Deferred; WPF UI theo dõi riêng | 4 Catalog Integration Test Passed theo log; không chạy lại ở Giai đoạn 11 |
 | SQL-04 | M07 | Chưa kiểm chứng | — |
 | SQL-05 | M08 | Chưa kiểm chứng | — |
 | SQL-06 | M08 | Chưa kiểm chứng | — |
@@ -392,6 +392,68 @@ v1.0 | Khởi tạo 04/12/2026 | Nhật ký phát triển bằng tiếng Việt;
 #### 11/12/2026 — Nghiệm thu M05 — ACCEPTED WITH EXCEPTION
 
 - Chủ dự án nghiệm thu M05.5 và toàn M05 với ngoại lệ SQL-02 đã duyệt cho Windows Authentication demo local. Kết quả 114 Passed/0 Failed/0 Skipped và Build 0 error/0 warning từ lần kiểm tra có code vẫn áp dụng vì từ đó chỉ sửa tài liệu; thao tác chống nhấn lặp chưa kiểm tra thủ công, test tự động đã PASS. Least privilege tiếp tục ở backlog Deployment `DEP-01`. Bước này chỉ cập nhật tài liệu nghiệm thu; không chạy lại Build/Test trước tích hợp.
+
+#### 11/12/2026 — M06 Admin Catalog — BLOCKED
+
+- Branch `feature/m06-admin-catalog` được tạo từ working tree sạch, `main` tại `62c1de3`; hiện chưa commit. Chỉ sửa source/test/docs trong phạm vi M06; không đổi schema, không thêm package, không chạy script SQL.
+- Đã thêm Core contracts/DTO/service, Infrastructure repository ADO.NET dùng `Microsoft.Data.SqlClient`, DI và luồng Admin WPF cho tìm/lọc, thêm/sửa/ngừng bán sản phẩm, quản lý danh mục, điều chỉnh tồn theo delta hoặc absolute compare-and-set. Product update không ghi StockQuantity; các thao tác SQL dùng parameters và kiểm tra affected rows/constraint.
+- Đối chiếu `database/script/01_CreateDatabase.sql`: Products có đúng sáu cột, Categories hai cột; không có CostPrice, cột ảnh hoặc rowversion. Theo yêu cầu, tính năng cảnh báo giá dưới giá nhập và lưu ảnh chưa triển khai, chờ chủ dự án. Absolute update so sánh StockQuantity hiện tại với giá trị đã đọc; DDL không thể phát hiện ABA (giá trị thay đổi rồi quay lại) nếu không có version token. Không tự thay schema.
+- `dotnet build SingleStoreSupermarket.sln --no-restore -m:1 -v minimal`: exit 0, 0 warning/0 error. Unit/regression `Category!=Integration`: 112 Passed/0 Failed/0 Skipped, gồm kiểm thử service, query parameter/SQL command và STA/XAML catalog. SQL Integration `Category=Integration`: 0 Passed/0 Failed/15 Skipped. `TestDatabaseGuard` Skip vì thiếu cả `SUPERMARKET_TEST_DB_CONNECTION_STRING` lẫn `database-test.local.txt`; không mở kết nối, không chạy SQL. Không kiểm tra F5 thủ công.
+- Blocker: cần cấu hình cục bộ `SUPERMARKET_TEST_DB_CONNECTION_STRING` hoặc file local bị ignore để chạy integration trên đúng `SingleStoreSupermarket_Test`; không gửi secret vào Git/chat. Chạy lại integration, kiểm tra UI thủ công, rồi cập nhật trạng thái và commit nếu đạt. Hiện không đánh dấu READY FOR REVIEW/ACCEPTED và không bắt đầu M07.
+
+#### 12/12/2026 — M06 Backend review trước quyết định concurrency
+
+- Đọc lại `ProductRepository.AdjustStockByDeltaAsync`, `SetStockQuantityAsync`, SQL command và `CatalogRepositoryIntegrationTests`; không sửa Backend code trong review này. Delta được cập nhật bởi một câu `UPDATE` atomic; absolute dùng điều kiện `StockQuantity = @ExpectedQuantity`.
+- Tại thời điểm review trước phê duyệt, đã ghi nhận no-op có thể cho nhiều lệnh cùng expected thành công; ABA không được nhận biết và DDL không có version token. Chủ dự án đã chấp thuận hành vi no-op và giới hạn ABA trong mục quyết định tiếp theo; không cần thay đổi schema cho M06.
+- Hai test dùng `Task.WhenAll` để gửi các request bất đồng bộ nhưng không có barrier xác nhận cả hai đã tới/đang chờ tại câu `UPDATE`; chúng kiểm tra kết quả các request chồng lấn ở mức API, không ép một lịch lock-contention cụ thể. Atomicity/CAS được xác nhận thêm bằng nội dung câu SQL.
+- Xác minh test config cục bộ mà không in secret; `Initial Catalog` là `SingleStoreSupermarket_Test`. Kết quả gần nhất: Core build PASS; Test Project build PASS, 0 warning/error; unit/regression `Category!=Integration` 114 Passed; riêng `CatalogRepositoryIntegrationTests` 3 Passed, 0 Failed/Skipped. Không chạy các integration test khác. Lệnh build toàn solution bị lỗi copy do tiến trình `Supermarket.WPF` đang giữ khóa DLL; không đóng tiến trình. Không chạy SQL ngoài các Catalog Integration Test đã nêu.
+- `git diff --check` không báo lỗi whitespace. Không commit, push hoặc merge. Tại thời điểm ghi mục này, semantics no-op/ABA còn chờ quyết định; trạng thái mới được ghi ở mục theo sau.
+
+#### 12/12/2026 — M06 quyết định concurrency được duyệt
+
+- Chủ dự án chấp thuận no-op: `NewQuantity == ExpectedQuantity` trả thành công nếu sản phẩm tồn tại và tồn hiện tại khớp expected; nhiều request cùng điều kiện được phép cùng thành công. Đây là hành vi hợp lệ, không phải lỗi concurrency.
+- Chủ dự án chấp thuận giới hạn ABA của compare-and-set trên giá trị hiện tại. Không thêm RowVersion/concurrency token, không đổi schema trong M06; concurrency token có thể được xem xét ở backlog tương lai.
+- Repository không cần sửa: `SetStockQuantityAsync`/`CreateSetStockCommand` đã trả `OUTPUT INSERTED.StockQuantity` khi dòng khớp, kể cả no-op. Thêm `MultipleMatchingNoOpAbsoluteSetsMaySucceedWithoutChangingStockAsync`, kiểm tra hai request thành công và tồn cuối không đổi.
+- Test sau cập nhật: Test Project build 0 warning/error; unit/regression `Category!=Integration`: 114 Passed; riêng `CatalogRepositoryIntegrationTests`: 4 Passed/0 Failed/0 Skipped trên `SingleStoreSupermarket_Test`. Không chạy integration khác; không sửa schema/package/WPF; không stage/commit/push/merge.
+- M06 vẫn BLOCKED: CostPrice/cột ảnh chưa được chủ dự án phê duyệt/DDL hỗ trợ; full solution build và F5 thủ công còn chưa xác minh. No-op/ABA không còn là blocker.
+
+#### 12/12/2026 — M07.3B.4 Cart Repository — COMPLETED
+
+- Trạng thái: M07.3B Cart Repository COMPLETED; M07 tổng thể vẫn IN PROGRESS và chưa nghiệm thu. Build `Supermarket.Tests.csproj` thành công (0 warning/0 error). Theo kết quả chủ dự án xác nhận, Visual Studio Test Explorer discovery 18 `CartRepositoryIntegrationTests`; chạy trực tiếp trên Windows đạt 18 Passed/0 Failed/0 Skipped. Đây là lượt chạy qua Visual Studio Test Explorer/VSTest, không phải in-process runner.
+- Cấu hình Integration Test giữ nguyên `TestDatabaseGuard`; database đích được xác nhận là `SingleStoreSupermarket_Test`, kết nối TCP `localhost:1433`. Không thay đổi connection string trong bước ghi nhận này.
+- Lượt chạy trong môi trường Codex trước đó không bắt đầu test: VSTest khởi chạy testhost và nạp .NET Runtime 8.0.31, nhưng log `tests/Supermarket.Tests/bin/Debug/net8.0-windows/Log/m07.3b4-diagnostic-run/vstest.host.26-12-12_14-28-09_91254_5.diag` ghi `SocketException (10013)` — quyền truy cập socket bị từ chối khi khởi tạo communication channel. Vì vậy đây là giới hạn môi trường sandbox, không phải lỗi SQL; kết quả Windows Test Explorer là lần kiểm chứng thành công.
+- Không sửa source, schema, package hoặc WPF; không chạy SQL thủ công; không stage, commit, push hoặc merge.
+
+#### 12/12/2026 — OWNER điều chỉnh phạm vi M06 theo Phương án B
+
+- OWNER phê duyệt CostPrice và lưu ảnh sản phẩm không thuộc phạm vi M06; chuyển cả hai sang Deferred/Backlog. Hai tính năng chưa được triển khai. Giữ nguyên database schema và Model hiện tại; không thêm cột hoặc package.
+- Tiêu chí M06 được điều chỉnh: nghiệm thu không yêu cầu CostPrice, cảnh báo giá bán dưới giá nhập, hoặc lưu ảnh sản phẩm. Các yêu cầu còn lại về Catalog, giá bán/tồn kho, danh mục và kiểm tra UI theo bố cục tham chiếu vẫn giữ nguyên.
+- Bằng chứng đã ghi nhận trước quyết định này: Core/Infrastructure/Test Project build thành công; `CatalogServiceTests` 8 Passed và `CartServiceTests` 16 Passed trên checkout M06; `CartRepositoryIntegrationTests` 18 Passed trên `SingleStoreSupermarket_Test`; M06 log ghi nhận 4 `CatalogRepositoryIntegrationTests` Passed. Các kết quả đến từ các lượt riêng, không phải full-suite chạy lại trong mục này.
+- M06 chưa ACCEPTED. Trạng thái giữ BLOCKED vì full solution và F5/kiểm tra UI thủ công theo tiêu chí còn lại chưa được xác minh. Test Project build có build WPF qua project reference nhưng không thay thế bằng chứng build solution/F5. CostPrice và lưu ảnh không còn là blocker. Không chạy Build/Test/SQL trong bước cập nhật tài liệu này.
+
+#### 12/12/2026 — Ghi nhận OWNER ACCEPTED M07.3A/3B
+
+- OWNER đã ACCEPTED M07.3A/3B — Cart Backend. Giữ trạng thái này; không suy rộng thành nghiệm thu toàn M07.
+- Bằng chứng đã ghi nhận: 16 Cart Unit Tests Passed, 18 Cart Repository Integration Tests Passed trên `SingleStoreSupermarket_Test`; Core, Infrastructure và Tests build thành công. Các giới hạn concurrency/idempotency tiếp tục nằm trong backlog.
+- M07 vẫn IN PROGRESS; không triển khai M07.4 UI hoặc M08 trong mục này.
+
+#### 12/12/2026 — M06 Admin Catalog Backend — READY FOR OWNER ACCEPTANCE
+
+- OWNER xác nhận M06 Backend được nghiệm thu độc lập WPF; kiểm tra F5/UI thủ công chuyển sang backlog WPF, không phải điều kiện chặn Backend. CostPrice và lưu ảnh sản phẩm tiếp tục Deferred/Backlog; giữ nguyên Model và database schema.
+- Preflight: checkout `D:\Projects\SingleStore`, branch `feature/m06-admin-catalog`, HEAD `62c1de3a2a4fd63b2445c88ff6ddd47b7cbbe6b7`; Git status 14 modified, 37 untracked, 0 deleted, 0 staged.
+- `dotnet build SingleStoreSupermarket.sln --no-restore -m:1 --verbosity minimal`: PASS, exit 0, 0 warning/0 error; build gồm Core, Infrastructure, WPF và Tests. Biên dịch WPF không được tính là kiểm tra UI.
+- Catalog Backend Unit Tests chạy bằng xUnit v3 In-Process Runner: `CatalogServiceTests` + `CatalogRepositoryTests`, 13 Passed/0 Failed/0 Skipped. Lượt chạy đầu gọi sai đường dẫn assembly và không chạy test; lệnh đúng sau đó hoàn tất thành công.
+- `CatalogRepositoryIntegrationTests`: 4 Passed trên `SingleStoreSupermarket_Test` theo kết quả đã ghi ở mục quyết định concurrency; không chạy lại SQL Integration ở Giai đoạn 11.
+- Git status sau kiểm tra giữ nguyên 14 modified, 37 untracked, 0 deleted, 0 staged. Không sửa source, WPF, schema; không chạy SQL Integration, không stage/commit/push/merge.
+- Trạng thái M06 Backend: READY FOR OWNER ACCEPTANCE, chưa ACCEPTED; chờ OWNER nghiệm thu.
+
+#### 12/12/2026 — OWNER nghiệm thu Backend M06 + M07.3A/3B
+
+- OWNER xác nhận M06 Admin Catalog Backend: ACCEPTED ngày 12/12/2026. Phạm vi nghiệm thu là Backend, độc lập với WPF.
+- OWNER xác nhận M07.3A/3B Cart Backend: ACCEPTED. Trạng thái này không đồng nghĩa M07 tổng thể hoàn tất; M07 tiếp tục IN PROGRESS.
+- CostPrice và lưu ảnh sản phẩm tiếp tục Deferred/Backlog, chưa triển khai và không làm thay đổi Model/schema hiện tại.
+- WPF UI chưa nghiệm thu; kiểm tra F5 và xác minh giao diện thuộc backlog/phạm vi riêng. Build solution ở Giai đoạn 11 không được xem là bằng chứng nghiệm thu UI.
+- Giữ nguyên kết quả kiểm thử và giới hạn concurrency/idempotency đã ghi trong các mục trước; không chạy lại Build/Test/SQL khi ghi nhận quyết định OWNER này. M07.4 và M08 chưa hoàn thành.
 
 ### Mẫu ghi tiếp (sao chép cho mỗi lần thực hiện)
 
