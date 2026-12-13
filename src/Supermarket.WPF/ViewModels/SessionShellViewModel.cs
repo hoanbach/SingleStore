@@ -33,8 +33,7 @@ public abstract class SessionShellViewModel : ObservableObject, IDisposable
         private set => SetProperty(ref _currentOrderId, value);
     }
 
-    // Trang chưa có ViewModel thật nên ContentControl giữ null, không hiển thị dữ liệu giả.
-    public object? CurrentPageViewModel => null;
+    public virtual object? CurrentPageViewModel => null;
     public IRelayCommand LogoutCommand { get; }
 
     protected bool CanNavigate() => CanLogout();
@@ -65,7 +64,10 @@ public abstract class SessionShellViewModel : ObservableObject, IDisposable
     {
         if (_disposed) return;
         if (e.PropertyName is null or nameof(INavigationService.CurrentPage))
+        {
             CurrentPage = _navigation.CurrentPage;
+            OnPropertyChanged(nameof(CurrentPageViewModel));
+        }
         if (e.PropertyName is null or nameof(INavigationService.CurrentOrderId))
             CurrentOrderId = _navigation.CurrentOrderId;
         if (e.PropertyName is null or nameof(INavigationService.CurrentRegion))

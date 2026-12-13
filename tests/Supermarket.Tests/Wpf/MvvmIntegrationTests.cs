@@ -66,12 +66,14 @@ public sealed class MvvmIntegrationTests
             var view = Xunit.Assert.IsType<AdminShellView>(FindDescendant<AdminShellView>(context.Window));
             Xunit.Assert.Same(shell, view.DataContext);
             var pageHost = Xunit.Assert.IsType<ContentControl>(view.FindName("PageContent"));
-            Xunit.Assert.Null(pageHost.Content);
+            Xunit.Assert.IsType<DashboardViewModel>(pageHost.Content);
+            Xunit.Assert.NotNull(FindDescendant<DashboardView>(context.Window));
             Xunit.Assert.False(BindingOperations.GetBindingExpression(pageHost, ContentControl.ContentProperty)!.HasError);
 
             var pageChanges = new List<string?>();
             shell.PropertyChanged += (_, e) => pageChanges.Add(e.PropertyName);
             context.Navigation.NavigateTo(PageRoute.AdminOrders);
+            Xunit.Assert.Null(pageHost.Content);
             context.Navigation.NavigateTo(PageRoute.AdminOrderDetail, 17);
             Xunit.Assert.Same(shell, context.Main.CurrentViewModel);
             Xunit.Assert.Equal(PageRoute.AdminOrderDetail, shell.CurrentPage);
@@ -228,7 +230,8 @@ public sealed class MvvmIntegrationTests
                     return new AdminShellViewModel(
                         provider.GetRequiredService<INavigationService>(),
                         provider.GetRequiredService<IDialogService>(),
-                        provider.GetRequiredService<IUserSession>());
+                        provider.GetRequiredService<IUserSession>(),
+                        provider.GetRequiredService<DashboardViewModel>());
                 });
             });
             context.Session.SetUser(Admin);
@@ -364,7 +367,7 @@ public sealed class MvvmIntegrationTests
                 Xunit.Assert.Equal(label, tooltip.Content);
                 Xunit.Assert.Same(Application.Current.FindResource("SidebarToolTipStyle"), tooltip.Style);
             }
-            Xunit.Assert.Equal(4, FindDescendants<Button>(view).Count());
+            Xunit.Assert.Equal(4, FindDescendants<Button>(sidebar).Count());
             var dashboard = Xunit.Assert.IsType<Button>(view.FindName("DashboardButton"));
             var orders = Xunit.Assert.IsType<Button>(view.FindName("OrdersButton"));
             Xunit.Assert.Equal("#FFFDF1D3", Xunit.Assert.IsType<SolidColorBrush>(dashboard.Background).Color.ToString());

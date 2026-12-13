@@ -44,13 +44,16 @@ public partial class App : Application
         services.AddSingleton<MainViewModel>();
         services.AddSingleton<LoginViewModel>();
         services.AddScoped<AdminShellViewModel>();
+        services.AddScoped<DashboardViewModel>();
         services.AddScoped<CustomerShellViewModel>();
         // Đăng ký factory, chưa đọc cấu hình hoặc kết nối SQL khi mở giao diện.
         services.AddSingleton(_ => SqlConnectionFactory.FromEnvironment("SUPERMARKET_DB_CONNECTION_STRING"));
         services.AddSingleton<Func<SqlConnectionFactory>>(provider =>
             () => provider.GetRequiredService<SqlConnectionFactory>());
         services.AddSingleton<IUserRepository, UserRepository>();
+        services.AddSingleton<IStatisticsRepository, StatisticsRepository>();
         services.AddSingleton<AuthService>();
+        services.AddSingleton<StatisticsService>();
     }
 
     protected override void OnExit(ExitEventArgs e)
