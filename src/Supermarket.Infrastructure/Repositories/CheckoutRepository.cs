@@ -14,16 +14,22 @@ public sealed class CheckoutRepository : ICheckoutRepository
     private const decimal MaximumOrderTotal = 9999999999999999.99m;
     private readonly Func<SqlConnectionFactory> _connectionFactory;
     private readonly Action<CheckoutFaultPoint>? _faultInjection;
+    private readonly Func<SqlTransaction, CancellationToken, Task> _commitTransaction;
 
     public CheckoutRepository(Func<SqlConnectionFactory> connectionFactory)
-        : this(connectionFactory, null) { }
+        : this(connectionFactory, null, null) { }
 
     internal CheckoutRepository(Func<SqlConnectionFactory> connectionFactory,
-        Action<CheckoutFaultPoint>? faultInjection)
+        Action<CheckoutFaultPoint>? faultInjection,
+        Func<SqlTransaction, CancellationToken, Task>? commitTransaction = null)
     {
         _connectionFactory = connectionFactory ?? throw new ArgumentNullException(nameof(connectionFactory));
         _faultInjection = faultInjection;
+        _commitTransaction = commitTransaction ?? DefaultCommitTransactionAsync;
     }
+
+    private static Task DefaultCommitTransactionAsync(SqlTransaction transaction, CancellationToken cancellationToken) =>
+        transaction.CommitAsync(cancellationToken);
 
     public async Task<CheckoutSnapshot> GetSnapshotAsync(int userId,
         CancellationToken cancellationToken = default)
@@ -108,7 +114,7 @@ public sealed class CheckoutRepository : ICheckoutRepository
             commitAttempted = true;
             try
             {
-                await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
+                await _commitTransaction(transaction, cancellationToken).ConfigureAwait(false);
             }
             catch (SqlException exception) when (exception.Number == 1205)
             {

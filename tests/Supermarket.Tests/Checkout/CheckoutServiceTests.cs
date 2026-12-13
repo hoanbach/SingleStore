@@ -216,6 +216,96 @@ public sealed class CheckoutServiceTests
         Xunit.Assert.Equal(1, repository.CheckoutCallCount);
     }
 
+    [Xunit.Fact]
+    [Xunit.Trait("Category", "Unit")]
+    public async Task NullRequestIsRejectedBeforeDependenciesAreCalled()
+    {
+        var repository = new FakeCheckoutRepository(CreateSnapshot(
+            new CheckoutSnapshotItem(4, "Apple", 12m, 1, 5, true)));
+        var payment = new FakePaymentSimulator(true);
+        var service = CreateService(repository, payment, UserRole.Customer, 29);
+
+        await Xunit.Assert.ThrowsAsync<ArgumentNullException>(() =>
+            service.CheckoutAsync(null!, Xunit.TestContext.Current.CancellationToken));
+
+        Xunit.Assert.Equal(0, repository.SnapshotCallCount);
+        Xunit.Assert.Equal(0, repository.CheckoutCallCount);
+        Xunit.Assert.Equal(0, payment.CallCount);
+    }
+
+    [Xunit.Fact]
+    [Xunit.Trait("Category", "Unit")]
+    public async Task InvalidConfirmationFieldsAreRejectedBeforePaymentOrRepositoryAccess()
+    {
+        CheckoutRequest[] invalidRequests =
+        [
+            new(new[] { new CheckoutLineConfirmationDto(0, "Apple", 12m, 1) }),
+            new(new[] { new CheckoutLineConfirmationDto(-1, "Apple", 12m, 1) }),
+            new(new[] { new CheckoutLineConfirmationDto(4, null!, 12m, 1) }),
+            new(new[] { new CheckoutLineConfirmationDto(4, "  ", 12m, 1) }),
+            new(new[] { new CheckoutLineConfirmationDto(4, new string('x', 151), 12m, 1) }),
+            new(new[] { new CheckoutLineConfirmationDto(4, "Apple", -0.01m, 1) }),
+            new(new[] { new CheckoutLineConfirmationDto(4, "Apple", 10000000000000000m, 1) }),
+            new(new[] { new CheckoutLineConfirmationDto(4, "Apple", 12.345m, 1) }),
+            new(new[] { new CheckoutLineConfirmationDto(4, "Apple", 12m, 0) }),
+            new(new[] { new CheckoutLineConfirmationDto(4, "Apple", 12m, -1) }),
+            new CheckoutRequest(new CheckoutLineConfirmationDto[] { null! }),
+            new CheckoutRequest(null!)
+        ];
+
+        foreach (var request in invalidRequests)
+        {
+            var repository = new FakeCheckoutRepository(CreateSnapshot(
+                new CheckoutSnapshotItem(4, "Apple", 12m, 1, 5, true)));
+            var payment = new FakePaymentSimulator(true);
+            var service = CreateService(repository, payment, UserRole.Customer, 29);
+
+            await Xunit.Assert.ThrowsAsync<CheckoutValidationException>(() => CheckoutAsync(service, request));
+
+            Xunit.Assert.Equal(0, repository.SnapshotCallCount);
+            Xunit.Assert.Equal(0, repository.CheckoutCallCount);
+            Xunit.Assert.Equal(0, payment.CallCount);
+        }
+
+    }
+
+    [Xunit.Fact]
+    [Xunit.Trait("Category", "Unit")]
+    public async Task ChangedProductSetRequiresConfirmationAgain()
+    {
+        var current = CreateSnapshot(new CheckoutSnapshotItem(5, "Bread", 3m, 1, 5, true));
+        var repository = new FakeCheckoutRepository(current);
+        var payment = new FakePaymentSimulator(true);
+        var service = CreateService(repository, payment, UserRole.Customer, 29);
+        var request = new CheckoutRequest(new[]
+        {
+            new CheckoutLineConfirmationDto(4, "Apple", 12m, 1)
+        });
+
+        await Xunit.Assert.ThrowsAsync<CheckoutSnapshotChangedException>(() => CheckoutAsync(service, request));
+
+        Xunit.Assert.Equal(1, repository.SnapshotCallCount);
+        Xunit.Assert.Equal(0, repository.CheckoutCallCount);
+        Xunit.Assert.Equal(0, payment.CallCount);
+    }
+
+    [Xunit.Fact]
+    [Xunit.Trait("Category", "Unit")]
+    public async Task LineTotalOutsideDecimal18Scale2IsRejectedBeforePaymentOrWrite()
+    {
+        var snapshot = CreateSnapshot(
+            new CheckoutSnapshotItem(4, "Bulk item", 6000000000000000m, 2, 2, true));
+        var repository = new FakeCheckoutRepository(snapshot);
+        var payment = new FakePaymentSimulator(true);
+        var service = CreateService(repository, payment, UserRole.Customer, 29);
+
+        await Xunit.Assert.ThrowsAsync<CheckoutTotalOverflowException>(() =>
+            CheckoutAsync(service, ToRequest(snapshot)));
+
+        Xunit.Assert.Equal(0, repository.CheckoutCallCount);
+        Xunit.Assert.Equal(0, payment.CallCount);
+    }
+
     private static Task<CheckoutResultDto> CheckoutAsync(CheckoutService service, CheckoutRequest request) =>
         service.CheckoutAsync(request, Xunit.TestContext.Current.CancellationToken);
 
