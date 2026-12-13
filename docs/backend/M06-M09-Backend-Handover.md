@@ -1,28 +1,32 @@
-# Backend Handover — M06–M08
+# Backend Handover — M06–M09
 
-**Repository snapshot:** `integration/m06-m07-backend` at `eee2cf8edd74a761d2c7543e9132aa98d7af7f77` (+ uncommitted M08.10A–F hardening in working tree)
+**Repository snapshot:** `integration/m06-m07-backend` as of 2026-12-13 (latest code commit `fb2acfd76b6681cda2b4b5d1ec2cf16432ff8927`)
 **Revision date:** 2026-12-13
-**Scope:** Backend M06 Admin Catalog, M07 Shopping Cart Backend, M08 Checkout Backend.
+**Scope:** Backend handover for M06 Admin Catalog, M07 Shopping Cart Backend, M08 Checkout Backend, and M09 Orders Backend, with current branch status for M10–M12.
 
 ## Audience
 
 This handover is for Backend maintainers and incoming developers who will take over, operate, or continue development of the SingleStore Supermarket backend. It summarizes the implemented Core and Infrastructure contracts, test configuration, verification evidence, accepted milestone boundaries, and remaining work.
 
-> This handover reflects the integrated source at `eee2cf8edd74a761d2c7543e9132aa98d7af7f77` together with the M08.10A–F hardening updates present in the working tree. Older milestone tables in `docs/03-Implementation/Implementation-Plan.md` and the opening summary of `Implementation-Log.md` predate M08 integration and are not a current status source for M08. This document records OWNER acceptance of M08 Checkout Backend on 2026-12-13; it does not claim that any branch has been pushed.
+> This handover reflects branch `integration/m06-m07-backend` as of 2026-12-13 through commits `f9a7671` (Integration Test Stabilization), `972d22b` (M09 Orders Backend), `72be20a` (M10 Dashboard Backend), and `fb2acfd` (M10 WPF Dashboard). Older milestone tables in `docs/03-Implementation/Implementation-Plan.md` and the opening summary of `Implementation-Log.md` predate M08–M10 integration and are not a current status source for M08–M10. This document records OWNER acceptance of M06, M07.3A/3B, and M08 (2026-12-13), while keeping M09 as **READY FOR OWNER ACCEPTANCE** and M10 pending desktop visual acceptance; it does not claim that any branch has been pushed.
 
 ## A. Executive Summary
 
-M06–M08 provide backend catalog management, per-customer persistent shopping carts, and transactional checkout using the existing WPF/Core/Infrastructure solution and SQL Server schema. Business rules, authorization, validation, SQL access, and persistence are implemented in Core services and Infrastructure repositories. Across M06–M08, the test suite now contains **82 test methods** (**46** unit/regression and **36** integration): Catalog (`13`/`4`) and Cart (`16`/`18`) results are based on the earlier M08.9 verification, while Checkout (`17`/`14`) was re-verified after M08.10F hardening (all 82 tests were not rerun together in the final review).
+M06–M09 provide backend catalog management, per-customer persistent shopping carts, transactional checkout, and order management/history using the existing WPF/Core/Infrastructure solution and SQL Server schema. Business rules, authorization, validation, SQL access, and persistence are implemented in Core services and Infrastructure repositories. Across M06–M09, the backend test suite contains **113 test methods** (**67** unit/regression and **46** integration): Catalog (`13`/`4`) and Cart (`16`/`18`) results are based on the earlier M08.9 verification, Checkout (`17`/`14`) was re-verified after M08.10F hardening, and Orders (`21`/`10`) was verified at the M09 Final Acceptance Audit (all 113 tests were not rerun together in a single run).
 
-This scope does not complete the overall M07 milestone or its WPF shopping/cart UI. Checkout UI, payment-provider integration, MQTT (M11), deployment hardening (DEP-01), and end-to-end UI acceptance are outside this backend handover. No schema change, Entity Framework Core layer, or ASP.NET Core conversion was introduced.
+This scope does not complete the overall M07 milestone or WPF UI integration for M06–M09. Catalog/Cart/Checkout/Orders UI, payment-provider integration, MQTT (M11), deployment hardening (DEP-01), and end-to-end UI acceptance are outside this backend handover. The system is **not** declared production-ready. No schema change, Entity Framework Core layer, NuGet package addition, or ASP.NET Core conversion was introduced.
 
 Milestone status supported by the available decisions:
 
 | Scope | Status |
 |---|---|
-| M06 Admin Catalog Backend | **OWNER ACCEPTED** (12/12/2026); accepted independently of WPF. |
-| M07.3A/3B Cart Backend | **OWNER ACCEPTED**; overall M07 remains **IN PROGRESS** until WPF scope is completed. |
-| M08 Checkout Backend | **OWNER ACCEPTED** (2026-12-13); implemented, merged, and hardened through M08.10F. Accepted for Backend scope independently of WPF UI. |
+| M06 Admin Catalog Backend | **OWNER ACCEPTED** (12/12/2026); WPF UI not yet integrated. |
+| M07 Shopping Cart | **M07.3A/3B Backend OWNER ACCEPTED**; overall M07 remains **IN PROGRESS** because Shopping, Product Detail, Cart UI, and DI are missing. |
+| M08 Checkout Backend | **OWNER ACCEPTED** (2026-12-13); implemented, merged, and hardened through M08.10F. Checkout UI and DI are still missing. |
+| M09 Orders Backend | **READY FOR OWNER ACCEPTANCE** (M09.1/M09.2/M09.3 PASS; `31/31` tests passed at M09 audit; committed at `972d22b`). Orders UI and DI are missing; not yet formally OWNER ACCEPTED. |
+| M10 Dashboard & Statistics | **IMPLEMENTED / CODE REVIEW READY** (Backend committed at `72be20a`, WPF Dashboard committed at `fb2acfd`). Pending OWNER visual acceptance on desktop. |
+| M11 MQTT | **NOT STARTED**. |
+| M12 Final Testing & Hardening | **NOT STARTED**. |
 
 ## B. Git and Milestone History
 
@@ -33,9 +37,14 @@ Milestone status supported by the available decisions:
 | M07 Cart Backend | `4429b90e1cc108f0161871b001f2d4ed6abd022d` | 10 Core/Infrastructure/test files; based on `62c1de3`. |
 | M06 + M07 integration | `b48b4632b732b6cddabf84d1f65fd5425ed079f5` | Merge of `ce061b0` and `4429b90`. |
 | M08 Checkout Backend | `cd57c6318466d096a730b7df34b52bc2dfb83a08` | 17 Core/Infrastructure/test files; parent is `b48b463`. |
-| M08 integration | `eee2cf8edd74a761d2c7543e9132aa98d7af7f77` | Merge of `b48b463` and `cd57c63`; current integration HEAD for this handover. |
+| M08 integration | `eee2cf8edd74a761d2c7543e9132aa98d7af7f77` | Merge of `b48b463` and `cd57c63`. |
+| M08 hardening & handover commit | `832188d8684a01def75895fa8df6e4a493d88bb9` | M08.10A–F hardening and M06–M08 handover committed on `integration/m06-m07-backend`. |
+| Integration Test Stabilization | `f9a76711645e1d85721dee5883e178b82c383940` | `DatabaseIntegrationCollection` serialization, stock concurrency assertion fix, and fixture cleanup hardening (`8` test files). |
+| M09 Orders Backend | `972d22ba19d68aa332a470c2b63655e7adf4cd75` | M09 Core contracts, `OrderService`, `OrderRepository`, and unit/integration tests (`11` files). |
+| M10 Dashboard Backend | `72be20a2f3aa2f5fbf87737aceb1a52aa22594f3` | M10 Core contracts, `StatisticsService`, `StatisticsRepository`, and unit/integration tests (`12` files). |
+| M10 WPF Dashboard | `fb2acfd76b6681cda2b4b5d1ec2cf16432ff8927` | `DashboardView`, `DashboardViewModel`, DI registration, `AdminShellViewModel` wiring, and WPF/MVVM tests (`9` files). |
 
-The current branch is `integration/m06-m07-backend`. M08.10A–F hardening updates (`CheckoutRepository.cs`, `CheckoutServiceTests.cs`, `CheckoutRepositoryIntegrationTests.cs`) and this handover document remain uncommitted in the local worktree on top of `eee2cf8edd74a761d2c7543e9132aa98d7af7f77`. These are local history facts; this handover makes no claim about remote push status.
+The current branch is `integration/m06-m07-backend` (snapshot as of 2026-12-13). M09 Orders Backend (`972d22b`), Integration Test Stabilization (`f9a7671`), M10 Dashboard Backend (`72be20a`), and M10 WPF Dashboard (`fb2acfd`) are committed locally on this branch; M09 is no longer an uncommitted worktree change. These are local history facts; this handover makes no claim about remote push status.
 
 ## C. Architecture
 
@@ -48,7 +57,7 @@ The solution contains `Supermarket.Core`, `Supermarket.Infrastructure`, `Superma
 
 The intended call path is `View → ViewModel → Core Service → Repository Interface → Infrastructure Repository → SQL Server`. SQL and persistence logic reside in Infrastructure; business decisions reside in Core. WPF is not an ASP.NET Core Web API, and the project does not use EF Core.
 
-**Current wiring limit:** `App.xaml.cs` currently registers `IUserSession`/`UserSession`, SQL connection factory, `IUserRepository`/`UserRepository`, and `AuthService`. It does not register `ProductService`, `CategoryService`, `CartService`, `CheckoutService`, or their repository bindings. Thus backend integration does not imply these milestone services are already wired into WPF navigation or views.
+**Current wiring limit:** `App.xaml.cs` retains the M05 foundation registrations (`IUserSession`/`UserSession`, `SqlConnectionFactory`, `IUserRepository`/`UserRepository`, `AuthService`) and now includes the M10 Dashboard registrations (`IStatisticsRepository`/`StatisticsRepository`, `StatisticsService`, `DashboardViewModel`, wired into `AdminShellViewModel` at `fb2acfd`). It still does **not** register `ProductService`, `CategoryService`, `CartService`, `CheckoutService`, `OrderService`, or their repository bindings (`IProductRepository`, `ICategoryRepository`, `ICartRepository`, `ICheckoutRepository`, `IPaymentSimulator`, `IOrderRepository`). Thus M06–M09 backend integration does not imply those milestone services are wired into WPF DI, navigation, or views.
 
 Relevant project packages in the current project files include `Microsoft.Data.SqlClient` 7.1.2 in Infrastructure; `CommunityToolkit.Mvvm` 8.4.2 and `Microsoft.Extensions.DependencyInjection` 8.0.1 in WPF; and `xunit.v3` 3.2.2, `xunit.runner.visualstudio` 3.1.5, and `Microsoft.NET.Test.Sdk` 17.14.1 in Tests. No package was added for M06–M08.
 
@@ -103,7 +112,29 @@ Test evidence at M08.9: Cart unit tests 16/16 passed; Cart repository integratio
 
 There is no persistent idempotency key. After an ambiguous Commit outcome, the system cannot infer whether SQL Server committed. Reconcile the order and database state before asking the customer to retry; do not automatically retry an ambiguous outcome. The successful-request replay test confirms the cleared Cart does not produce a second Order, but it is not a durable idempotency mechanism.
 
-## G. Database and Configuration
+## G. M09 — Orders Backend (READY FOR OWNER ACCEPTANCE)
+
+### Contracts and files
+
+- **Core DTOs** (`src/Supermarket.Core/DTOs/`): `OrderSearchCriteria`, `OrderSummaryDto`, `OrderItemDetailDto`, `OrderDetailDto`.
+- **Core Enum & Exceptions**: `OrderStatusUpdateResult` (`Updated`, `NotFound`, `StatusConflict`) in `src/Supermarket.Core/Enums/OrderStatusUpdateResult.cs`; `OrderExceptions.cs` (`OrderAuthorizationException`, `OrderNotFoundException`, `OrderInvalidStatusTransitionException`, `OrderStatusConflictException`, `OrderValidationException`).
+- **Core Interface & Service**: `IOrderRepository` (`src/Supermarket.Core/Interfaces/IOrderRepository.cs`) and `OrderService` (`src/Supermarket.Core/Services/OrderService.cs`).
+- **Infrastructure Repository**: `OrderRepository` (`src/Supermarket.Infrastructure/Repositories/OrderRepository.cs`) using parameterized ADO.NET (`Microsoft.Data.SqlClient`).
+- **Tests**: `OrderServiceTests` (`tests/Supermarket.Tests/Orders/OrderServiceTests.cs`) and `OrderRepositoryIntegrationTests` (`tests/Supermarket.Tests/Database/OrderRepositoryIntegrationTests.cs`).
+
+### Behavior and invariants
+
+- **Admin**: Searches and views all orders (`SearchAsync` by `OrderId`, customer `FullName` or `Username`, and `OrderStatus` using a single `JOIN dbo.Users` + `LEFT JOIN dbo.OrderItems` query computing `ItemCount = SUM(Quantity)` and `DistinctProductCount = COUNT(DISTINCT ProductId)`), views order details, and advances order status strictly sequentially (`Pending → Confirmed → Completed`) via `AdvanceStatusAsync`. Skipping steps, moving backward, self-transitions, and invalid enum values are rejected.
+- **Customer**: Views only own order history (`GetByUserIdAsync` scoped by `IUserSession.CurrentUser.UserId`) and own order details (`GetDetailByIdAsync` enforces `requiredUserId = currentUser.UserId` in SQL). Accessing another customer's `OrderId` returns `OrderNotFoundException` without leaking order existence.
+- **Snapshots**: Order details read `ProductNameSnapshot` and `UnitPrice` from `dbo.OrderItems`, remaining unchanged when `Products.Name` or `Products.Price` is updated later.
+- **Concurrency & isolation**: `OrderRepository.UpdateStatusAsync` executes a conditional SQL update (`UPDATE dbo.Orders SET Status = @NewStatus WHERE OrderId = @OrderId AND Status = @ExpectedCurrentStatus`), distinguishing `Updated`, `NotFound`, and `StatusConflict` (`OrderStatusConflictException` at service level) so concurrent updates cannot overwrite each other. Status transitions never modify `PaymentStatus` or `Products.StockQuantity` and never call `CheckoutService` or `IPaymentSimulator`.
+
+### M09 Audit Notes
+
+- `ConcurrentStatusUpdatesAllowOnlyOneWinnerAndReturnStatusConflict` uses `Task.WhenAll` without a mid-method synchronization barrier before `UPDATE` (because `UpdateStatusAsync` is a single atomic SQL statement).
+- WPF DI registration (`App.xaml.cs`) for `OrderService`/`IOrderRepository` belongs to the later WPF UI integration scope.
+
+## H. Database and Configuration
 
 SQL Server remains the authoritative data store. `SqlConnectionFactory` in `src/Supermarket.Infrastructure/Data/SqlConnectionFactory.cs` uses `Microsoft.Data.SqlClient`, parses configuration through `SqlConnectionStringBuilder`, exposes the configured database name, and opens asynchronous connections. It does not print the connection string in validation errors.
 
@@ -123,9 +154,9 @@ Run commands from the repository root in Windows PowerShell. The test project is
 
 ### Unit tests
 
-Run the M06–M08 catalog, cart, and checkout service unit-test classes:
+Run the M06–M09 catalog, cart, checkout, and order service unit-test classes:
 
-    dotnet test .\tests\Supermarket.Tests\Supermarket.Tests.csproj --filter "FullyQualifiedName~CatalogServiceTests|FullyQualifiedName~CartServiceTests|FullyQualifiedName~CheckoutServiceTests"
+    dotnet test .\tests\Supermarket.Tests\Supermarket.Tests.csproj --filter "FullyQualifiedName~CatalogServiceTests|FullyQualifiedName~CartServiceTests|FullyQualifiedName~CheckoutServiceTests|FullyQualifiedName~OrderServiceTests"
 
 Run all tests other than classes whose names include IntegrationTests:
 
@@ -138,6 +169,7 @@ Run each repository integration-test class separately:
     dotnet test .\tests\Supermarket.Tests\Supermarket.Tests.csproj --filter "FullyQualifiedName~CatalogRepositoryIntegrationTests"
     dotnet test .\tests\Supermarket.Tests\Supermarket.Tests.csproj --filter "FullyQualifiedName~CartRepositoryIntegrationTests"
     dotnet test .\tests\Supermarket.Tests\Supermarket.Tests.csproj --filter "FullyQualifiedName~CheckoutRepositoryIntegrationTests"
+    dotnet test .\tests\Supermarket.Tests\Supermarket.Tests.csproj --filter "FullyQualifiedName~OrderRepositoryIntegrationTests"
 
 ### Test database configuration and safety
 
@@ -153,7 +185,7 @@ Alternatively, place the raw connection string in the machine-local file tests/S
 
 **Safety gate:** run Integration Tests only when TestDatabaseGuard accepts the configured database name as exactly SingleStoreSupermarket_Test. The guard checks the configured catalog before opening a connection, and each integration fixture verifies the opened connection database before fixture operations. If the guard skips the tests, rejects the catalog, or the database target cannot be confirmed, stop; do not redirect tests to another database.
 
-## H. Verification Evidence (M08.9 Baseline & M08.10A–F Hardening)
+## I. Verification Evidence (M08.9 Baseline, M08.10A–F Hardening & M09 Audit)
 
 ### Latest Test Method Inventory and Verification Scope
 
@@ -162,9 +194,10 @@ Alternatively, place the raw connection string in the machine-local file tests/S
 | Catalog | 13 | 4 | Based on earlier M08.9 verification (not rerun in final review) |
 | Cart | 16 | 18 | Based on earlier M08.9 verification (not rerun in final review) |
 | Checkout | 17 | 14 | Re-verified after M08.10F (`0` warnings, `0` errors) |
-| **Total** | **46** | **36** | **82 test methods** |
+| Orders (M09) | 21 | 10 | Verified at M09 Final Acceptance Audit (`31/31` passed; `0` warnings, `0` errors) |
+| **Total** | **67** | **46** | **113 test methods** |
 
-> **Scope note:** Catalog and Cart results (`13`/`4` and `16`/`18`) are carried forward from the M08.9 integration verification and were **not** rerun in the final review. Only Checkout (`17`/`14`) was re-verified after M08.10F; all 82 tests were **not** rerun together in a single run.
+> **Scope note:** Catalog (`13`/`4`) and Cart (`16`/`18`) results are carried forward from the M08.9 integration verification and were **not** rerun in the M09 audit. Checkout (`17`/`14`) was verified after M08.10F, and Orders (`21`/`10`) was verified at the M09 Final Acceptance Audit; all 113 tests were **not** rerun together in a single run.
 
 ### M08.9 Integration Baseline (Historical Checkpoint)
 
@@ -191,27 +224,37 @@ Alternatively, place the raw connection string in the machine-local file tests/S
   - Latest Checkout Integration Suite (`CheckoutRepositoryIntegrationTests`): **14/14 PASS** on `SingleStoreSupermarket_Test`.
   - Latest Checkout Unit Suite (`CheckoutServiceTests`): **17/17 PASS**.
 
-All integration tests used `SingleStoreSupermarket_Test` after verifying the actual database via `TestDatabaseGuard`. Connection strings were supplied process-only from the approved local configuration and cleared in `finally`. Fixture cleanup completed without test failure.
+All M08 and M09 integration tests used `SingleStoreSupermarket_Test` after verifying the actual database via `TestDatabaseGuard`. Connection strings were supplied process-only from the approved local configuration and cleared in `finally`. Fixture cleanup completed without test failure.
 
-## I. Known Limitations and Risks
+### M09 Final Acceptance Audit Results
 
-- M08 Checkout Backend is **OWNER ACCEPTED** (2026-12-13) for the current Backend scope; Checkout UI and end-to-end UI acceptance remain separate future work.
+- **M09.1 Core Contracts**: PASS (7 files).
+- **M09.2 OrderService**: PASS (`OrderServiceTests`: **21/21 PASS**).
+- **M09.3 OrderRepository**: PASS (`OrderRepositoryIntegrationTests`: **10/10 PASS** on `SingleStoreSupermarket_Test`).
+- **Build (`Supermarket.Tests.csproj`)**: **0 warnings, 0 errors**.
+- **M09 Total**: **31/31 tests Passed**.
+
+## J. Known Limitations and Risks
+
+- `App.xaml.cs` now includes M05 foundation and M10 Dashboard registrations (`IStatisticsRepository`, `StatisticsService`, `DashboardViewModel`), but has **not** registered DI bindings for M06–M09 services/repositories (`ProductService`, `CategoryService`, `CartService`, `CheckoutService`, `OrderService`, and their repositories).
+- WPF UI integration for M06–M09 (`ProductManagementView`, `ShoppingView`, `CartView`, `OrderManagementView`, `OrderHistoryView`, `OrderDetailView`, and related dialogs) is not implemented in this backend scope.
+- M08 Checkout Backend is **OWNER ACCEPTED** (2026-12-13); M09 Orders Backend is **READY FOR OWNER ACCEPTANCE** (not yet formally OWNER ACCEPTED); M10 Dashboard Backend and WPF Dashboard are implemented and code-review READY, but **not yet visually accepted on desktop by OWNER**. UI integration and end-to-end UI acceptance remain separate work.
 - M08 has no persistent idempotency key (as previously approved). An ambiguous Commit (`CheckoutOutcomeUnknownException`) requires reconciliation before retry.
 - Payment is a local success/failure simulator (`SuccessfulPaymentSimulator`), not a real payment gateway.
 - `CostPrice`, below-cost warning, and product-image persistence remain deferred under the OWNER-approved M06 scope; schema was not expanded.
-- WPF DI registration (`App.xaml.cs`), Customer Cart/Checkout views, and interaction flows are not part of the completed backend integration.
 - M07 overall remains **IN PROGRESS** until its WPF UI scope is completed; acceptance of Cart Backend (`M07.3A/3B`) does not finish M07.
 - MQTT remains deferred to **M11**.
-- DEP-01 least-privilege SQL deployment remains backlog before deployment beyond the approved local demo exception. No permissions were changed by these milestones.
-- Existing implementation plan/log contain historical status entries from before M08 integration; use the Git commits and this dated handover for the integrated M06–M08 snapshot. The plan/log were not edited in this task.
+- No database schema changes or unapproved NuGet packages were introduced.
+- DEP-01 least-privilege SQL deployment remains backlog before deployment beyond the approved local demo exception. The system is **not** declared production-ready.
+- M09 audit notes: concurrency test (`ConcurrentStatusUpdatesAllowOnlyOneWinnerAndReturnStatusConflict`) has no mid-method barrier before `UPDATE`, and WPF DI wiring for Orders belongs to later UI integration.
+- Existing implementation plan/log contain historical status entries from before M08/M09 integration; use the Git commits and this dated handover for the integrated M06–M09 snapshot. The plan/log were not edited in this task.
 
-## J. Suggested Next Steps (not executed)
+## K. Suggested Next Steps (not executed)
 
-1. Wire the accepted Core services and Infrastructure repositories into the WPF composition root, then implement Customer Cart UI and Checkout interaction.
-2. Complete the remaining M07 UI work and obtain separate acceptance for overall M07.
-3. Plan Checkout UI and end-to-end UI acceptance as separate follow-up work (M08 Backend is already OWNER ACCEPTED).
-4. Decide on a real payment-provider integration separately; the current simulator has no provider behavior.
-5. Define future idempotency and reconciliation handling for ambiguous outcomes.
-6. Resolve DEP-01 least-privilege deployment configuration before deployment outside the approved local demo environment.
+1. OWNER performs visual acceptance of **M10 WPF Dashboard** on desktop.
+2. Integrate WPF UI and DI (`App.xaml.cs`, Views, ViewModels, Dialogs) for **M06–M09** (completing remaining M07 Shopping/Product Detail/Cart UI and M06/M08/M09 screens).
+3. OWNER performs formal acceptance of **M09 Orders Backend**.
+4. Design and implement **M11 MQTT** (`OrderCreated`, `OrderStatusChanged`) after architecture approval.
+5. Execute **M12 Final Verification & Hardening**, including resolving **DEP-01** least-privilege SQL deployment configuration and deciding future real payment-provider / reconciliation / idempotency requirements outside the approved local demo environment.
 
 No step in this list was started by this handover task.
