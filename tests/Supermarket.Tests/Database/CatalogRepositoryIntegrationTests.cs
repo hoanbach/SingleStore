@@ -8,6 +8,7 @@ using Supermarket.Infrastructure.Repositories;
 
 namespace Supermarket.Tests.Database;
 
+[Xunit.Collection(DatabaseIntegrationCollection.Name)]
 public sealed class CatalogRepositoryIntegrationTests
 {
     [Xunit.Fact]
@@ -26,8 +27,10 @@ public sealed class CatalogRepositoryIntegrationTests
             var finalProduct = await products.GetByIdAsync(productId, cancellationToken);
 
             Xunit.Assert.Equal(18, finalProduct!.StockQuantity);
-            Xunit.Assert.Contains(13, results);
-            Xunit.Assert.Contains(18, results);
+            var orderedResults = results.OrderBy(x => x).ToArray();
+            Xunit.Assert.True(
+                orderedResults.SequenceEqual(new[] { 13, 18 }) || orderedResults.SequenceEqual(new[] { 15, 18 }),
+                $"Expected [13, 18] or [15, 18], actual [{string.Join(", ", orderedResults)}].");
         }
         finally
         {

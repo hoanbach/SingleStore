@@ -11,6 +11,7 @@ using Supermarket.Infrastructure.Repositories;
 
 namespace Supermarket.Tests.Database;
 
+[Xunit.Collection(DatabaseIntegrationCollection.Name)]
 public sealed class CheckoutRepositoryIntegrationTests
 {
     [Xunit.Fact]
@@ -727,8 +728,11 @@ public sealed class CheckoutRepositoryIntegrationTests
         public async ValueTask DisposeAsync()
         {
             if (_userIds.Count == 0) return;
-            await using var connection = await OpenTestConnectionAsync();
-            await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.Serializable);
+            await using var connection = await _factory.OpenConnectionAsync(CancellationToken.None);
+            if (!string.Equals(connection.Database, TestDatabaseGuard.ExpectedDatabase, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Checkout integration cleanup refused unexpected database.");
+
+            await using var transaction = await connection.BeginTransactionAsync(IsolationLevel.ReadCommitted, CancellationToken.None);
             try
             {
                 foreach (var userId in _userIds)
@@ -746,7 +750,7 @@ public sealed class CheckoutRepositoryIntegrationTests
                 if (_secondProductId is not null) await ExecuteDeleteAsync(connection, (SqlTransaction)transaction, "DELETE dbo.Products WHERE ProductId = @Id;", _secondProductId.Value);
                 if (_categoryId is not null) await ExecuteDeleteAsync(connection, (SqlTransaction)transaction, "DELETE dbo.Categories WHERE CategoryId = @Id;", _categoryId.Value);
                 foreach (var userId in _userIds) await ExecuteDeleteAsync(connection, (SqlTransaction)transaction, "DELETE dbo.Users WHERE UserId = @Id;", userId);
-                await transaction.CommitAsync();
+                await transaction.CommitAsync(CancellationToken.None);
             }
             catch
             {
@@ -759,7 +763,7 @@ public sealed class CheckoutRepositoryIntegrationTests
         {
             await using var command = new SqlCommand(sql, connection, transaction);
             command.Parameters.Add("@Id", SqlDbType.Int).Value = id;
-            await command.ExecuteNonQueryAsync();
+            await command.ExecuteNonQueryAsync(CancellationToken.None);
         }
 
         private static async Task<int> InsertUserAsync(SqlConnection connection, string role)

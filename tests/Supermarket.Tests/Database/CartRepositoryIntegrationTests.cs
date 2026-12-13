@@ -9,6 +9,7 @@ using Supermarket.Infrastructure.Repositories;
 
 namespace Supermarket.Tests.Database;
 
+[Xunit.Collection(DatabaseIntegrationCollection.Name)]
 public sealed class CartRepositoryIntegrationTests
 {
     private static CancellationToken TestCancellationToken => Xunit.TestContext.Current.CancellationToken;
@@ -460,45 +461,53 @@ public sealed class CartRepositoryIntegrationTests
 
             await using var connection = await OpenVerifiedConnectionAsync(CancellationToken.None);
             await using var transaction = (SqlTransaction)await connection
-                .BeginTransactionAsync(IsolationLevel.Serializable, CancellationToken.None);
-            foreach (var userId in _userIds)
+                .BeginTransactionAsync(IsolationLevel.ReadCommitted, CancellationToken.None);
+            try
             {
-                await using var deleteItems = new SqlCommand("""
-                    DELETE ci
-                    FROM dbo.CartItems AS ci
-                    INNER JOIN dbo.Carts AS c ON c.CartId = ci.CartId
-                    WHERE c.UserId = @UserId;
-                    """, connection, transaction);
-                deleteItems.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
-                await deleteItems.ExecuteNonQueryAsync(CancellationToken.None);
+                foreach (var userId in _userIds)
+                {
+                    await using var deleteItems = new SqlCommand("""
+                        DELETE ci
+                        FROM dbo.CartItems AS ci
+                        INNER JOIN dbo.Carts AS c ON c.CartId = ci.CartId
+                        WHERE c.UserId = @UserId;
+                        """, connection, transaction);
+                    deleteItems.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+                    await deleteItems.ExecuteNonQueryAsync(CancellationToken.None);
 
-                await using var deleteCart = new SqlCommand("DELETE dbo.Carts WHERE UserId = @UserId;", connection, transaction);
-                deleteCart.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
-                await deleteCart.ExecuteNonQueryAsync(CancellationToken.None);
+                    await using var deleteCart = new SqlCommand("DELETE dbo.Carts WHERE UserId = @UserId;", connection, transaction);
+                    deleteCart.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+                    await deleteCart.ExecuteNonQueryAsync(CancellationToken.None);
+                }
+
+                if (ProductId > 0)
+                {
+                    await using var deleteProduct = new SqlCommand("DELETE dbo.Products WHERE ProductId = @ProductId;", connection, transaction);
+                    deleteProduct.Parameters.Add("@ProductId", SqlDbType.Int).Value = ProductId;
+                    await deleteProduct.ExecuteNonQueryAsync(CancellationToken.None);
+                }
+
+                if (CategoryId > 0)
+                {
+                    await using var deleteCategory = new SqlCommand("DELETE dbo.Categories WHERE CategoryId = @CategoryId;", connection, transaction);
+                    deleteCategory.Parameters.Add("@CategoryId", SqlDbType.Int).Value = CategoryId;
+                    await deleteCategory.ExecuteNonQueryAsync(CancellationToken.None);
+                }
+
+                foreach (var userId in _userIds)
+                {
+                    await using var deleteUser = new SqlCommand("DELETE dbo.Users WHERE UserId = @UserId;", connection, transaction);
+                    deleteUser.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
+                    await deleteUser.ExecuteNonQueryAsync(CancellationToken.None);
+                }
+
+                await transaction.CommitAsync(CancellationToken.None);
             }
-
-            if (ProductId > 0)
+            catch
             {
-                await using var deleteProduct = new SqlCommand("DELETE dbo.Products WHERE ProductId = @ProductId;", connection, transaction);
-                deleteProduct.Parameters.Add("@ProductId", SqlDbType.Int).Value = ProductId;
-                await deleteProduct.ExecuteNonQueryAsync(CancellationToken.None);
+                await transaction.RollbackAsync(CancellationToken.None);
+                throw;
             }
-
-            if (CategoryId > 0)
-            {
-                await using var deleteCategory = new SqlCommand("DELETE dbo.Categories WHERE CategoryId = @CategoryId;", connection, transaction);
-                deleteCategory.Parameters.Add("@CategoryId", SqlDbType.Int).Value = CategoryId;
-                await deleteCategory.ExecuteNonQueryAsync(CancellationToken.None);
-            }
-
-            foreach (var userId in _userIds)
-            {
-                await using var deleteUser = new SqlCommand("DELETE dbo.Users WHERE UserId = @UserId;", connection, transaction);
-                deleteUser.Parameters.Add("@UserId", SqlDbType.Int).Value = userId;
-                await deleteUser.ExecuteNonQueryAsync(CancellationToken.None);
-            }
-
-            await transaction.CommitAsync(CancellationToken.None);
         }
 
         private async Task<int> CountAsync(string sql, string parameterName, int value, CancellationToken cancellationToken)

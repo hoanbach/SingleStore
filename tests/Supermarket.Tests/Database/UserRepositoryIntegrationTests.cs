@@ -3,6 +3,7 @@ using Supermarket.Infrastructure.Repositories;
 
 namespace Supermarket.Tests.Database;
 
+[Xunit.Collection(DatabaseIntegrationCollection.Name)]
 public sealed class UserRepositoryIntegrationTests
 {
     [Xunit.Theory]

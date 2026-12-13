@@ -5,6 +5,7 @@ using Supermarket.Tests.Database;
 
 namespace Supermarket.Tests.Authentication;
 
+[Xunit.Collection(DatabaseIntegrationCollection.Name)]
 public sealed class AuthServiceIntegrationTests
 {
     // Chỉ dành cho ba tài khoản demo của 02_SeedData.sql; không dùng làm credential ứng dụng.

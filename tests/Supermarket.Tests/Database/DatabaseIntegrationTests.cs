@@ -4,6 +4,7 @@ using Supermarket.Infrastructure.Data;
 
 namespace Supermarket.Tests.Database;
 
+[Xunit.Collection(DatabaseIntegrationCollection.Name)]
 public sealed class DatabaseIntegrationTests
 {
     [Xunit.Fact]

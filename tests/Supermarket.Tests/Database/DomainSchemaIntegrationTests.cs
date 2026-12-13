@@ -5,6 +5,7 @@ using Supermarket.Core.Models;
 
 namespace Supermarket.Tests.Database;
 
+[Xunit.Collection(DatabaseIntegrationCollection.Name)]
 public sealed class DomainSchemaIntegrationTests
 {
     [Xunit.Fact]
